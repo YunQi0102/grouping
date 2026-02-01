@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-root',
@@ -10,6 +11,7 @@ export class AppComponent {
   drawNum: number = 0;
   totalNumber: number = 0;
   drawnNumbers: number[] = [];
+  version: string = environment.version;
 
   getNum(value: number) {
     this.drawNum = value;

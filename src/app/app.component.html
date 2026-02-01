@@ -36,4 +36,5 @@
   <app-result *ngIf="toResult" [drawNum]="drawNum" [totalNumber]="totalNumber" [drawnNumbers]="drawnNumbers"
     [remainingCount]="totalNumber - drawnNumbers.length" (nextDraw)="drawNextNumber()"></app-result>
 </div>
+<p class="version text-end m-0 pe-1">{{ version }}</p>
 <router-outlet></router-outlet>

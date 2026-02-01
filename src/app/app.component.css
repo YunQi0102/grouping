@@ -9,3 +9,11 @@
 .icon-reset {
   width: 70px;
 }
+
+.version {
+  position: sticky;
+  bottom: 0;
+  right: 0;
+  font-size: .8rem;
+  color: #70ab9a;
+}
