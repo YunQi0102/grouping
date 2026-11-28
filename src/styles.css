@@ -2,6 +2,10 @@ body {
   background-color: #42a78a4d;
 }
 
+.content-height {
+  height: calc(100vh - 130px);
+}
+
 .btn.grouping {
   line-height: 1.1;
   border: 0;
