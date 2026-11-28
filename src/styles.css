@@ -2,15 +2,16 @@ body {
   background-color: #42a78a4d;
 }
 
-.content-height {
-  height: calc(100vh - 130px);
+.navbar {
+  background-color: #42a78a;
 }
 
-.btn.grouping {
-  line-height: 1.1;
-  border: 0;
-  border-radius: 50px;
-  padding: 8px 12px;
+.navbar h1 {
+  font-size: 1.8rem;
+}
+
+.content-height {
+  height: calc(100vh - 130px);
 }
 
 .btn.btn-primary {
@@ -19,4 +20,11 @@ body {
 
 .btn.btn-primary:hover {
   background-color: #3b8f77;
+}
+
+.btn.grouping {
+  line-height: 1.1;
+  border: 0;
+  border-radius: 50px;
+  padding: 8px 12px;
 }

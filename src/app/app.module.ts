@@ -6,12 +6,18 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { EntranceComponent } from './entrance/entrance.component';
 import { ResultComponent } from './result/result.component';
+import { HomeComponent } from './home/home.component';
+import { DrawNumberComponent } from './draw-number/draw-number.component';
+import { PairingComponent } from './pairing/pairing.component';
 
 @NgModule({
   declarations: [
     AppComponent,
     EntranceComponent,
-    ResultComponent
+    ResultComponent,
+    HomeComponent,
+    DrawNumberComponent,
+    PairingComponent
   ],
   imports: [
     BrowserModule,

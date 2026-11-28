@@ -1,0 +1,73 @@
+<nav class="navbar navbar-dark">
+  <div class="d-flex justify-content-center w-100">
+    <div class="row w-100 align-items-center">
+      <div class="col-4">
+        <!-- 抽號進行中先跳確認框 -->
+        <button *ngIf="inProgress; else backDirect" type="button" class="btn btn-sm" data-bs-toggle="modal"
+          data-bs-target="#backModal" aria-label="返回首頁">
+          <ng-container *ngTemplateOutlet="backIcon"></ng-container>
+        </button>
+
+        <!-- 尚未開始或已抽完直接返回 -->
+        <ng-template #backDirect>
+          <a routerLink="/" class="btn btn-sm" aria-label="返回首頁">
+            <ng-container *ngTemplateOutlet="backIcon"></ng-container>
+          </a>
+        </ng-template>
+
+        <!-- 回首頁icon -->
+        <ng-template #backIcon>
+          <svg xmlns="http://www.w3.org/2000/svg" height="32" width="32" viewBox="0 0 640 640">
+            <path fill="rgb(255, 255, 255)"
+              d="M201.4 297.4C188.9 309.9 188.9 330.2 201.4 342.7L361.4 502.7C373.9 515.2 394.2 515.2 406.7 502.7C419.2 490.2 419.2 469.9 406.7 457.4L269.3 320L406.6 182.6C419.1 170.1 419.1 149.8 406.6 137.3C394.1 124.8 373.8 124.8 361.3 137.3L201.3 297.3z" />
+          </svg>
+        </ng-template>
+
+        <div class="modal fade" id="backModal" #backModal tabindex="-1" aria-labelledby="backModalLabel"
+          aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content px-1 py-2">
+              <div class="modal-header border-0 pb-0 d-flex flex-column align-items-center">
+                <h4 class="modal-title" id="backModalLabel">確定要返回首頁嗎？</h4>
+                <p class="text-danger mt-2 mb-0">離開後抽號進度會消失</p>
+              </div>
+              <div class="modal-footer border-0 d-flex justify-content-center">
+                <button type="button" class="btn btn-secondary grouping" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary grouping" (click)="confirmBack()">確定</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-4">
+        <h1 class="navbar-brand m-0 text-center">抽號器</h1>
+      </div>
+      <div class="col-4 d-flex justify-content-end">
+        <button *ngIf="inProgress" type="button" class="btn btn-danger grouping"
+          data-bs-toggle="modal" data-bs-target="#resetModal">重設</button>
+
+        <div class="modal fade" id="resetModal" tabindex="-1" aria-labelledby="resetModalLabel" aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content px-1 py-2">
+              <div class="modal-header border-0 pb-0 d-flex flex-column align-items-center">
+                <img class="icon-reset" src="assets/reset.png">
+                <h5 class="modal-title mt-3" id="resetModalLabel">確定要重設嗎？</h5>
+              </div>
+              <div class="modal-footer border-0 d-flex justify-content-center">
+                <button type="button" class="btn btn-secondary grouping" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary grouping" data-bs-dismiss="modal"
+                  (click)="reset()">確定</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="container my-4">
+  <app-entrance *ngIf="!toResult" (drawNum)="getNum($event)"></app-entrance>
+  <app-result *ngIf="toResult" [drawNum]="drawNum" [totalNumber]="totalNumber" [drawnNumbers]="drawnNumbers"
+    [remainingCount]="totalNumber - drawnNumbers.length" (nextDraw)="drawNextNumber()"></app-result>
+</div>
