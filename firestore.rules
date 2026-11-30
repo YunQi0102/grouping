@@ -16,7 +16,7 @@ service cloud.firestore {
       return d.keys().hasOnly(['name', 'zhuyin', 'hint', 'createdAt'])
         && d.name == id
         && d.name.size() > 0 && d.name.size() <= 20
-        && d.zhuyin.size() > 0 && d.zhuyin.size() <= 6
+        && d.zhuyin.size() > 0 && d.zhuyin.size() <= 30
         && d.hint.size() > 0 && d.hint.size() <= 30;
     }
 

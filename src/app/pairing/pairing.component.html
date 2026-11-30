@@ -34,7 +34,7 @@
       </div>
     </div>
     <div class="col-12 col-md-3">
-      <input class="form-control" name="zhuyin" placeholder="禮物注音開頭（例：ㄇㄗ）" maxlength="6" [(ngModel)]="form.zhuyin"
+      <input class="form-control" name="zhuyin" placeholder="禮物注音開頭（例：ㄇㄗ）" maxlength="30" [(ngModel)]="form.zhuyin"
         (ngModelChange)="invalid.zhuyin = false" [class.is-invalid]="invalid.zhuyin"
         [attr.aria-invalid]="invalid.zhuyin">
     </div>

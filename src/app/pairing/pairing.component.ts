@@ -49,7 +49,7 @@ export class PairingComponent {
     this.message = '';
 
     const emailOk = /^[a-z0-9._-]{1,64}$/.test(email);
-    const zhuyinOk = /^[\u3105-\u3129]+$/.test(zhuyin);
+    const zhuyinOk = /^[\u3105-\u3129]{1,30}$/.test(zhuyin);
 
     // 所有有問題的欄位一次標紅
     this.invalid = {
