@@ -16,10 +16,22 @@ body {
 
 .btn.btn-primary {
   background-color: #42a78a;
+  border: 0;
 }
 
 .btn.btn-primary:hover {
   background-color: #3b8f77;
+}
+
+.btn.btn-outline-primary {
+  border: 2px solid #42a78a;
+  color: #42a78a;
+}
+
+.btn.btn-outline-primary:hover {
+  border: 2px solid #42a78a;
+  color: #ffffff;
+  background-color: #42a78a;
 }
 
 .btn.grouping {

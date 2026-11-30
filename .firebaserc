@@ -1,0 +1,7 @@
+{
+  "projects": {
+    "default": "random-pairing-27440",
+    "dev": "random-pairing-27440",
+    "prod": "random-pairing"
+  }
+}

@@ -1,0 +1,3 @@
+.input-group:has(.is-invalid) .input-group-text {
+  border-color: var(--bs-form-invalid-border-color, #dc3545);
+}

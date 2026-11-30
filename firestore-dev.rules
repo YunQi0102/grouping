@@ -1,0 +1,60 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function pairingDone() {
+      return exists(/databases/$(database)/documents/meta/pairing);
+    }
+
+    // 這次 batch 寫完之後的 secrets 文件
+    function secretAfter(id) {
+      return getAfter(/databases/$(database)/documents/secrets/$(id)).data;
+    }
+
+    function validParticipant(id) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['name', 'zhuyin', 'hint', 'createdAt'])
+        && d.name == id
+        && d.name.size() > 0 && d.name.size() <= 20
+        && d.zhuyin.size() > 0 && d.zhuyin.size() <= 6
+        && d.hint.size() > 0 && d.hint.size() <= 30;
+    }
+
+    match /participants/{id} {
+      allow read: if true;
+      // verifiedAt == request.time：證明 secrets 文件在「同一個 batch」裡被寫過，
+      // 而 secrets 的規則已經驗證過 Email 雜湊正確
+      allow create: if !pairingDone()
+        && validParticipant(id)
+        && secretAfter(id).verifiedAt == request.time;
+      allow update: if !pairingDone()
+        && validParticipant(id)
+        && request.resource.data.createdAt == resource.data.createdAt
+        && secretAfter(id).verifiedAt == request.time;
+      allow delete: if true;
+    }
+
+    match /secrets/{id} {
+      allow read: if false;
+      allow create: if !pairingDone()
+        && request.resource.data.keys().hasOnly(['emailHash', 'verifiedAt'])
+        && request.resource.data.emailHash is string
+        && request.resource.data.emailHash.size() == 64
+        && request.resource.data.verifiedAt == request.time;
+      // 更新：送上來的雜湊必須等於資料庫裡的，才算知道原本的 Email
+      allow update: if !pairingDone()
+        && request.resource.data.keys().hasOnly(['emailHash', 'verifiedAt'])
+        && request.resource.data.emailHash == resource.data.emailHash
+        && request.resource.data.verifiedAt == request.time;
+      allow delete: if true;
+    }
+
+    match /meta/pairing {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['createdAt', 'rows'])
+        && request.resource.data.rows.size() >= 3
+        && exists(/databases/$(database)/documents/participants/$('洛淇'));
+      allow update, delete: if true;
+    }
+  }
+}

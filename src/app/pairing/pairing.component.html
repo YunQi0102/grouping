@@ -17,6 +17,159 @@
   </div>
 </nav>
 
-<div class="container my-4">
-  <!-- 之後放配對的輸入與結果 -->
+<div class="container my-4" *ngIf="{ list: participants$ | async, result: result$ | async } as vm">
+
+  <!-- 輸入區：配對完成後隱藏 -->
+  <form class="row g-2 mb-3" *ngIf="!vm.result" (ngSubmit)="add()">
+    <div class="col-12 col-md-2">
+      <input class="form-control" name="name" placeholder="姓名" maxlength="20" [(ngModel)]="form.name"
+        (ngModelChange)="invalid.name = false" [class.is-invalid]="invalid.name" [attr.aria-invalid]="invalid.name">
+    </div>
+    <div class="col-12 col-md-3">
+      <div class="input-group">
+        <input class="form-control" name="email" placeholder="Email 帳號" maxlength="64" autocomplete="off"
+          [(ngModel)]="form.email" (ngModelChange)="invalid.email = false" [class.is-invalid]="invalid.email"
+          [attr.aria-invalid]="invalid.email">
+        <span class="input-group-text">@gmail.com</span>
+      </div>
+    </div>
+    <div class="col-12 col-md-3">
+      <input class="form-control" name="zhuyin" placeholder="禮物注音開頭（例：ㄇㄗ）" maxlength="6" [(ngModel)]="form.zhuyin"
+        (ngModelChange)="invalid.zhuyin = false" [class.is-invalid]="invalid.zhuyin"
+        [attr.aria-invalid]="invalid.zhuyin">
+    </div>
+    <div class="col-12 col-md-2">
+      <input class="form-control" name="hint" placeholder="提示詞" maxlength="30" [(ngModel)]="form.hint"
+        (ngModelChange)="invalid.hint = false" [class.is-invalid]="invalid.hint" [attr.aria-invalid]="invalid.hint">
+    </div>
+    <div class="col-12 col-md-2 d-grid">
+      <button type="submit" class="btn btn-primary" [disabled]="busy">送出</button>
+    </div>
+  </form>
+
+  <p class="text-muted small" *ngIf="!vm.result && vm.list?.length">
+    想修改資料？輸入上次填寫的姓名與 Email 帳號，就能覆蓋哦。
+  </p>
+  <p class="text-success small" *ngIf="message">{{ message }}</p>
+  <p class="text-danger small" *ngIf="error">{{ error }}</p>
+
+  <!-- 已輸入名單 -->
+  <div class="mb-3" *ngIf="vm.list?.length && !vm.result">
+    <p class="mb-2">以下 {{ vm.list!.length }} 人已輸入資料</p>
+    <span *ngFor="let p of vm.list" class="badge bg-secondary me-2 mb-2 fs-6 fw-normal">{{ p.name }}</span>
+  </div>
+
+  <!-- 配對按鈕 -->
+  <div class="mb-4" *ngIf="!vm.result && canPair(vm.list)">
+    <button type="button" class="btn btn-outline-primary fw-bold" (click)="pair()" [disabled]="busy">開始配對</button>
+  </div>
+
+  <p class="text-muted small" *ngIf="!vm.result && (vm.list?.length ?? 0) >= minCount && !hasRequired(vm.list)">
+    等{{ requiredName }}填寫完就可以配對了喔~
+  </p>
+
+  <!-- 結果表格 -->
+  <div class="table-responsive" *ngIf="vm.result">
+    <table class="table table-bordered align-middle text-center">
+      <thead>
+        <tr>
+          <th>送禮者姓名</th>
+          <th *ngIf="!isProduction">收禮者姓名</th>
+          <th>收禮者之禮物注音開頭</th>
+          <th>收禮者之禮物提示詞</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let r of vm.result.rows">
+          <td>{{ r.giver }}</td>
+          <td *ngIf="!isProduction">{{ r.receiver }}</td>
+          <td>{{ r.zhuyin }}</td>
+          <td>{{ r.hint }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="text-center mt-3" *ngIf="vm.result && !isProduction">
+    <button type="button" class="btn btn-danger" [disabled]="busy" data-bs-toggle="modal"
+      data-bs-target="#clearModal">清除所有資料</button>
+  </div>
+
+  <div class="modal fade" id="clearModal" tabindex="-1" aria-labelledby="clearModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content px-1 py-2">
+        <div class="modal-header border-0 pb-0 d-flex flex-column align-items-center">
+          <h5 class="modal-title" id="clearModalLabel">確定要清除所有資料嗎？</h5>
+          <p class="text-danger small mt-2 mb-0">所有參加者與配對結果都會被刪除，無法復原</p>
+        </div>
+        <div class="modal-footer border-0 d-flex justify-content-center">
+          <button type="button" class="btn btn-secondary grouping" data-bs-dismiss="modal">取消</button>
+          <button type="button" class="btn btn-danger grouping" data-bs-dismiss="modal"
+            (click)="clearAll()">確定清除</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 送出成功彈窗（新增／更新共用） -->
+  <ng-container *ngIf="changeDialog as dlg">
+    <div class="modal fade show d-block" tabindex="-1" role="dialog" aria-modal="true"
+      aria-labelledby="changeModalLabel" (click)="closeDialog()">
+      <div class="modal-dialog modal-dialog-centered" (click)="$event.stopPropagation()">
+        <div class="modal-content px-1 py-2">
+          <div class="modal-header border-0 pb-0 d-flex flex-column align-items-center">
+            <h5 class="modal-title fw-bold" id="changeModalLabel">
+              {{ dlg.changed ? '更新成功！' : '送出成功！' }}
+            </h5>
+            <p class="text-muted small mt-2 mb-0" *ngIf="dlg.mode === 'created'">
+              以下是你剛剛輸入的資料
+            </p>
+            <p class="text-muted small mt-2 mb-0" *ngIf="!dlg.changed && dlg.mode === 'updated'">這次送出的內容與原本相同，沒有任何變更</p>
+          </div>
+
+          <div class="modal-body">
+            <div class="table-responsive">
+              <!-- 新增：只列出輸入的欄位 -->
+              <table class="table table-bordered align-middle text-center mb-0" *ngIf="dlg.mode === 'created'">
+                <tbody>
+                  <tr *ngFor="let r of dlg.rows">
+                    <th scope="row" class="text-nowrap">{{ r.label }}</th>
+                    <td>{{ r.after }}</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <!-- 更新：修改前 / 修改後 -->
+              <table class="table table-bordered align-middle text-center mb-0" *ngIf="dlg.mode === 'updated'">
+                <thead>
+                  <tr>
+                    <th></th>
+                    <th>修改前</th>
+                    <th>修改後</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let r of dlg.rows" [class.table-warning]="r.changed">
+                    <th scope="row" class="text-nowrap">{{ r.label }}</th>
+                    <td [class.text-decoration-line-through]="r.changed" [class.text-muted]="r.changed">{{ r.before }}
+                    </td>
+                    <td [class.fw-bold]="r.changed">{{ r.after }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <p class="text-muted small text-center mt-3 mb-0" *ngIf="dlg.mode === 'created'">
+              之後想修改資料，輸入相同的姓名與 Email 帳號即可覆蓋。
+            </p>
+          </div>
+
+          <div class="modal-footer border-0 d-flex justify-content-center">
+            <button #okBtn type="button" class="btn btn-primary grouping" (click)="closeDialog()">確定</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-backdrop fade show"></div>
+  </ng-container>
 </div>
